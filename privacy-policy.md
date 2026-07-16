@@ -1,8 +1,8 @@
-# Privacy Policy — HTTP Request Recorder
+# Privacy Policy — Reqorder
 
-_Last updated: 2026-05-23_
+_Last updated: 2026-06-10_
 
-HTTP Request Recorder ("the extension") is a developer tool that captures the
+Reqorder ("the extension") is a developer tool that captures the
 fetch and XMLHttpRequest traffic of browser tabs the user explicitly opts into,
 so the user can inspect, diff, and export those captures.
 
