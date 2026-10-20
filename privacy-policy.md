@@ -1,6 +1,6 @@
 # Privacy Policy — Reqorder
 
-_Last updated: 2026-06-10_
+_Last updated: 2026-10-21_
 
 Reqorder ("the extension") is a developer tool that captures the
 fetch and XMLHttpRequest traffic of browser tabs the user explicitly opts into,
@@ -23,9 +23,23 @@ option is off by default.
 
 ## Where the data is stored
 
-All captured data is stored locally in the browser's IndexedDB on the user's
-device. Nothing is uploaded, transmitted, sold, shared, or sent to any remote
-server. The extension itself makes no network requests of its own.
+Captured data is stored locally in the browser's IndexedDB on the user's
+device. Request-editor drafts are kept locally in the history tab's session
+storage; settings are kept in browser extension storage. File-upload bytes
+remain in memory and are not included in saved history or exports.
+
+When the user sends a new request, replays a request, or sends a next LLM turn,
+the extension sends the configured URL, headers, body, and selected files to
+the endpoint chosen by the user. Browser cookie rules may apply to these
+requests. When an LLM request editor has credentials and its JSON body is
+visible, it may query that endpoint's models API to populate the model menu.
+Model queries send the configured authentication and applicable headers to
+that endpoint, omit cookies, and do not follow redirects. Model lists are
+cached in memory for the open editor.
+
+There are no analytics, telemetry, or background uploads to a Reqorder
+service. Exported files and clipboard copies are created at the user's
+request. Export settings control whether sensitive headers are masked.
 
 The data remains until the user deletes it via the extension's history page or
 clears the browser's site data for the extension.
@@ -50,17 +64,20 @@ used solely for the feature described:
   extension never blocks or modifies requests.
 - host permissions `<all_urls>` — the user can choose to record any page,
   so the interceptor must be injectable into any URL the user explicitly opts
-  in to. The extension never touches a page until the user turns recording on
-  for it.
+  in to. These permissions also allow the history editor to send requests
+  and query model lists at the endpoints the user configures. Page recording
+  is only enabled when the user turns it on.
 
 ## What the extension does not do
 
-- It does not transmit any captured data off the user's device.
+- It does not upload captures to a Reqorder server. User-initiated sends,
+  replays, exports, clipboard copies, and configured model-list queries are
+  the visible data-transfer features described above.
 - It does not include any analytics, telemetry, or tracking.
 - It does not sell or share user data.
 - It does not block, modify, or redirect any network request.
-- It does not use captured data for any purpose other than the local
-  inspection / diff / export features the user can see in the UI.
+- It does not use captured data for purposes beyond the inspection, diff,
+  export, reuse and request-sending features the user can see in the UI.
 
 ## Contact
 
