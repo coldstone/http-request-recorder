@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Reqorder</title>
+  <meta name="title-en" content="Privacy Policy — Reqorder">
+  <meta name="title-zh" content="隐私政策 — Reqorder">
+  <meta name="description" content="How the Reqorder browser extension handles captured requests, local storage and permissions.">
+  <meta name="description-en" content="How the Reqorder browser extension handles captured requests, local storage and permissions.">
+  <meta name="description-zh" content="Reqorder 浏览器扩展如何处理录制的请求、本地存储与权限。">
+  <meta name="theme-color" content="#0d0e12">
+  <meta property="og:title" content="Privacy Policy — Reqorder">
+  <meta property="og:image" content="https://coldstone.github.io/reqorder/assets/og.jpg">
+  <meta property="og:type" content="article">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="assets/site.css">
+  <script>
+    // Pick the language before first paint so nothing flashes.
+    (function () {
+      var q = new URLSearchParams(location.search).get('lang'), s = null, l = 'en';
+      try { s = localStorage.getItem('reqorder-lang'); } catch (e) {}
+      if (q === 'zh' || q === 'en') l = q;
+      else if (s === 'zh' || s === 'en') l = s;
+      else {
+        var ls = navigator.languages || [navigator.language || 'en'];
+        for (var i = 0; i < ls.length; i++) {
+          var x = String(ls[i]).toLowerCase();
+          if (x.indexOf('zh') === 0) { l = 'zh'; break; }
+          if (x.indexOf('en') === 0) break;
+        }
+      }
+      document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+    })();
+  </script>
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="assets/icon.png" alt="">Reqorder</a>
+      <nav class="nav">
+        <a href="./#features"><span data-en>Features</span><span data-zh>功能</span></a>
+        <a href="./#privacy"><span data-en>Privacy</span><span data-zh>隐私</span></a>
+        <a href="./#faq"><span data-en>FAQ</span><span data-zh>常见问题</span></a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn small" href="https://chromewebstore.google.com/detail/hdhgblkdjimfhhjjjjifnnahaijlocak">
+        <span data-en>Add to Chrome</span><span data-zh>添加到 Chrome</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="wrap article">
+  <div data-en>
+    <h1>Privacy Policy — Reqorder</h1>
+    <p class="date">Last updated: 2026-10-21</p>
+    <p>Reqorder (“the extension”) is a developer tool that captures the fetch and XMLHttpRequest traffic of browser tabs the user explicitly opts into, so the user can inspect, diff, and export those captures.</p>
+
+    <h2>Data the extension handles</h2>
+    <p>When the user turns recording on for a tab, the extension captures, for each request issued by that tab:</p>
+    <ul>
+      <li>the request URL, method, and timing;</li>
+      <li>the request headers and request body;</li>
+      <li>the response status, headers, and response body;</li>
+      <li>the referring page URL.</li>
+    </ul>
+    <p>Optionally — and only when the user ticks “Capture extra info” in the popup — the extension additionally observes Cookie and Set-Cookie headers via the <code>chrome.webRequest</code> API and stores them alongside the captured request. This option is off by default.</p>
+
+    <h2>Where the data is stored</h2>
+    <p>Captured data is stored locally in the browser's IndexedDB on the user's device. Request-editor drafts are kept locally in the history tab's session storage; settings are kept in browser extension storage. File-upload bytes remain in memory and are not included in saved history or exports.</p>
+    <p>When the user sends a new request, replays a request, or sends a next LLM turn, the extension sends the configured URL, headers, body, and selected files to the endpoint chosen by the user. Browser cookie rules may apply to these requests. When an LLM request editor has credentials and its JSON body is visible, it may query that endpoint's models API to populate the model menu. Model queries send the configured authentication and applicable headers to that endpoint, omit cookies, and do not follow redirects. Model lists are cached in memory for the open editor.</p>
+    <p>There are no analytics, telemetry, or background uploads to a Reqorder service. Exported files and clipboard copies are created at the user's request. Export settings control whether sensitive headers are masked.</p>
+    <p>The data remains until the user deletes it via the extension's history page or clears the browser's site data for the extension.</p>
+
+    <h2>Permissions</h2>
+    <p>The extension requests the minimum permissions required to operate. Each is used solely for the feature described:</p>
+    <ul>
+      <li><code>tabs</code> — associate captures with the originating tab and update the toolbar badge per-tab.</li>
+      <li><code>scripting</code> — inject the page-level fetch/XHR interceptor when the user turns recording on.</li>
+      <li><code>storage</code>, <code>unlimitedStorage</code> — persist captures and preferences in IndexedDB on the user's device.</li>
+      <li><code>downloads</code> — export captures as a ZIP file when the user clicks Export.</li>
+      <li><code>clipboardWrite</code> — copy URL / cURL / PowerShell / fetch snippets to the clipboard from the request detail menu.</li>
+      <li><code>webRequest</code> — only when the user opts in via “Capture extra info”: observe outgoing requests so that Cookie / Set-Cookie headers (which the fetch / XHR APIs hide from JavaScript) can be merged into the captured record. The extension never blocks or modifies requests.</li>
+      <li>host permissions <code>&lt;all_urls&gt;</code> — the user can choose to record any page, so the interceptor must be injectable into any URL the user explicitly opts in to. These permissions also allow the history editor to send requests and query model lists at the endpoints the user configures. Page recording is only enabled when the user turns it on.</li>
+    </ul>
+
+    <h2>What the extension does not do</h2>
+    <ul>
+      <li>It does not upload captures to a Reqorder server. User-initiated sends, replays, exports, clipboard copies, and configured model-list queries are the visible data-transfer features described above.</li>
+      <li>It does not include any analytics, telemetry, or tracking.</li>
+      <li>It does not sell or share user data.</li>
+      <li>It does not block, modify, or redirect any network request.</li>
+      <li>It does not use captured data for purposes beyond the inspection, diff, export, reuse and request-sending features the user can see in the UI.</li>
+    </ul>
+
+    <h2>Contact</h2>
+    <p>Questions or concerns: <a href="mailto:ryan.tian.cn@gmail.com">ryan.tian.cn@gmail.com</a></p>
+  </div>
+
+  <div data-zh>
+    <h1>Reqorder 隐私政策</h1>
+    <p class="date">最后更新：2026-10-21</p>
+    <p>Reqorder（下称“本扩展”）是一款开发者工具。它录制用户明确开启录制的浏览器标签页中的 fetch 和 XMLHttpRequest 请求，供用户查看、对比和导出。</p>
+
+    <h2>本扩展处理的数据</h2>
+    <p>当用户为某个标签页开启录制后，本扩展会为该标签页发出的每个请求记录：</p>
+    <ul>
+      <li>请求 URL、方法和耗时；</li>
+      <li>请求头和请求正文；</li>
+      <li>响应状态、响应头和响应正文；</li>
+      <li>来源页面 URL。</li>
+    </ul>
+    <p>此外，仅当用户在弹窗中勾选“捕获额外信息”时，本扩展才会通过 <code>chrome.webRequest</code> API 读取 Cookie 和 Set-Cookie 请求头，并与对应请求一起保存。该选项默认关闭。</p>
+
+    <h2>数据存储位置</h2>
+    <p>录制的数据保存在用户设备上浏览器的 IndexedDB 中。请求编辑器的草稿保存在历史页面的会话存储中；设置保存在浏览器扩展存储中。上传文件的内容只保留在内存里，不会写入历史记录或导出文件。</p>
+    <p>当用户新建请求、重发请求或发送下一轮大模型对话时，本扩展会把用户配置的 URL、请求头、正文和所选文件发送到用户指定的接口，这些请求可能受浏览器 Cookie 规则影响。当大模型请求编辑器中已填写凭据且 JSON 正文处于可见状态时，本扩展可能会查询该接口的模型列表 API，用于填充模型菜单。查询模型时只向该接口发送已配置的认证信息和相关请求头，不携带 Cookie，也不跟随重定向。模型列表只缓存在当前打开的编辑器内存中。</p>
+    <p>本扩展没有任何统计分析、遥测或向 Reqorder 服务的后台上传。导出文件和剪贴板复制仅在用户操作时生成，导出设置决定是否遮罩敏感请求头。</p>
+    <p>数据会一直保留，直到用户在扩展的历史页面中删除，或清除浏览器中该扩展的站点数据。</p>
+
+    <h2>权限说明</h2>
+    <p>本扩展只申请运行所需的最少权限，每项权限仅用于以下功能：</p>
+    <ul>
+      <li><code>tabs</code> —— 将录制内容与来源标签页关联，并按标签页更新工具栏标记。</li>
+      <li><code>scripting</code> —— 在用户开启录制时，向页面注入 fetch / XHR 拦截脚本。</li>
+      <li><code>storage</code>、<code>unlimitedStorage</code> —— 在用户设备上的 IndexedDB 中保存录制内容和偏好设置。</li>
+      <li><code>downloads</code> —— 用户点击导出时，将录制内容导出为 ZIP 文件。</li>
+      <li><code>clipboardWrite</code> —— 从请求详情菜单复制 URL / cURL / PowerShell / fetch 代码到剪贴板。</li>
+      <li><code>webRequest</code> —— 仅在用户勾选“捕获额外信息”时使用：观察发出的请求，以便把 fetch / XHR API 对 JavaScript 隐藏的 Cookie / Set-Cookie 请求头合并进录制记录。本扩展从不拦截或修改请求。</li>
+      <li>主机权限 <code>&lt;all_urls&gt;</code> —— 用户可以选择录制任何页面，因此拦截脚本需要能注入到用户明确开启录制的任意 URL。该权限也让历史页面的编辑器能够向用户配置的接口发送请求和查询模型列表。只有用户主动开启时才会录制页面。</li>
+    </ul>
+
+    <h2>本扩展不会做的事</h2>
+    <ul>
+      <li>不会把录制内容上传到 Reqorder 服务器。用户主动发起的发送、重发、导出、剪贴板复制以及已配置的模型列表查询，是上文所述的全部可见数据传输功能。</li>
+      <li>不包含任何统计分析、遥测或追踪。</li>
+      <li>不出售或分享用户数据。</li>
+      <li>不拦截、修改或重定向任何网络请求。</li>
+      <li>录制的数据只用于界面中可见的查看、对比、导出、复用和发送请求功能，不作他用。</li>
+    </ul>
+
+    <h2>联系方式</h2>
+    <p>如有问题或疑虑：<a href="mailto:ryan.tian.cn@gmail.com">ryan.tian.cn@gmail.com</a></p>
+    <p class="date">本页中文为英文原文的翻译，如有出入，以英文版为准。</p>
+  </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 Reqorder</span>
+      <nav>
+        <a href="./"><span data-en>Home</span><span data-zh>首页</span></a>
+        <a href="https://github.com/coldstone/reqorder/issues"><span data-en>Support</span><span data-zh>反馈与支持</span></a>
+        <a href="mailto:ryan.tian.cn@gmail.com"><span data-en>Contact</span><span data-zh>联系</span></a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

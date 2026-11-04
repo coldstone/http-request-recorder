@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reqorder — Record, replay and debug HTTP &amp; LLM requests</title>
+  <meta name="title-en" content="Reqorder — Record, replay and debug HTTP &amp; LLM requests">
+  <meta name="title-zh" content="Reqorder — 录制、重放和调试 HTTP 与大模型请求">
+  <meta name="description" content="Debug web APIs and AI conversations in your browser. Record fetch/XHR, read streamed answers, continue chats and compare requests — all stored locally.">
+  <meta name="description-en" content="Debug web APIs and AI conversations in your browser. Record fetch/XHR, read streamed answers, continue chats and compare requests — all stored locally.">
+  <meta name="description-zh" content="在浏览器里调试网页和大模型接口。录制、重放和对比请求，阅读流式回答、检查上下文、填写工具结果并继续对话，记录保存在本地。">
+  <meta name="theme-color" content="#0d0e12">
+  <meta property="og:title" content="Reqorder — HTTP Request Recorder">
+  <meta property="og:description" content="Debug web APIs and AI conversations in your browser. Read streamed answers, continue chats and compare requests locally.">
+  <meta property="og:image" content="https://coldstone.github.io/reqorder/assets/og.jpg">
+  <meta property="og:url" content="https://coldstone.github.io/reqorder/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <script>
+    // Pick the language before first paint so nothing flashes.
+    (function () {
+      var q = new URLSearchParams(location.search).get('lang'), s = null, l = 'en';
+      try { s = localStorage.getItem('reqorder-lang'); } catch (e) {}
+      if (q === 'zh' || q === 'en') l = q;
+      else if (s === 'zh' || s === 'en') l = s;
+      else {
+        var ls = navigator.languages || [navigator.language || 'en'];
+        for (var i = 0; i < ls.length; i++) {
+          var x = String(ls[i]).toLowerCase();
+          if (x.indexOf('zh') === 0) { l = 'zh'; break; }
+          if (x.indexOf('en') === 0) break;
+        }
+      }
+      document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+    })();
+  </script>
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="assets/icon.png" alt="">Reqorder</a>
+      <nav class="nav">
+        <a href="#features"><span data-en>Features</span><span data-zh>功能</span></a>
+        <a href="#privacy"><span data-en>Privacy</span><span data-zh>隐私</span></a>
+        <a href="#faq"><span data-en>FAQ</span><span data-zh>常见问题</span></a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn small" href="https://chromewebstore.google.com/detail/hdhgblkdjimfhhjjjjifnnahaijlocak">
+        <span data-en>Add to Chrome</span><span data-zh>添加到 Chrome</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-copy">
+          <span class="eyebrow">
+            <span class="rec">Rec</span>
+            <span data-en>Free Chrome extension · v3.0</span><span data-zh>免费 Chrome 扩展 · v3.0</span>
+          </span>
+          <h1>
+            <span data-en>Record, replay and <em>read every request</em>.</span>
+            <span data-zh>录制、重放，<br><em>看懂每一个请求</em>。</span>
+          </h1>
+          <p class="lead">
+            <span data-en>Reqorder captures the fetch/XHR traffic of the tabs you choose, lets you edit and resend any request, and turns streamed LLM responses into readable answers you can reply to — all kept in your browser.</span>
+            <span data-zh>Reqorder 录制你指定标签页里的 fetch / XHR 请求，可以修改后重发，也可以自己新建请求。大模型的流式返回会整理成可读的回答，还能直接回复、继续对话。记录都保存在你的浏览器里。</span>
+          </p>
+          <div class="cta">
+            <a class="btn" href="https://chromewebstore.google.com/detail/hdhgblkdjimfhhjjjjifnnahaijlocak">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M21.17 8H12M3.95 6.06 8.54 14M10.88 21.94 15.46 14"/></svg>
+              <span data-en>Add to Chrome — it's free</span><span data-zh>免费添加到 Chrome</span>
+            </a>
+            <a class="ghost" href="#features"><span data-en>See what it does ↓</span><span data-zh>看看它能做什么 ↓</span></a>
+          </div>
+          <p class="note">
+            <span data-en>Chat Completions · Responses · Claude Messages · English and 简体中文</span>
+            <span data-zh>支持 Chat Completions、Responses、Claude Messages · 中文 / English 界面</span>
+          </p>
+        </div>
+        <div class="frame">
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>Reqorder — HTTP Request Recorder</span></div>
+          <img src="assets/en-reading.png" data-src-en="assets/en-reading.png" data-src-zh="assets/zh-reading.png" width="1600" height="977" alt="Reqorder reading view showing a streamed LLM answer with a reply box">
+        </div>
+      </div>
+    </section>
+
+    <section class="strip">
+      <div class="wrap">
+        <ul>
+          <li class="reveal"><b><span data-en>Per-tab recording</span><span data-zh>按标签页录制</span></b><span data-en>fetch, XHR, SSE and WebSocket</span><span data-zh>fetch、XHR、SSE 和 WebSocket</span></li>
+          <li class="reveal"><b><span data-en>Readable LLM streams</span><span data-zh>流式回答看得懂</span></b><span data-en>Markdown, reasoning, tools, tokens</span><span data-zh>Markdown、推理、工具调用、Token</span></li>
+          <li class="reveal"><b><span data-en>Continue the chat</span><span data-zh>接着往下聊</span></b><span data-en>Reply or fill tool results, then send</span><span data-zh>回复或填工具结果，预览后发送</span></li>
+          <li class="reveal"><b><span data-en>Local only</span><span data-zh>只存在本地</span></b><span data-en>No account, no telemetry</span><span data-zh>无账号，无遥测</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="kicker"><span data-en>For LLM APIs</span><span data-zh>大模型接口</span></div>
+          <h2><span data-en>See what the model received — and what it said</span><span data-zh>看清模型收到了什么，又回答了什么</span></h2>
+          <p><span data-en>Dedicated views for OpenAI-compatible Chat Completions, Responses and Claude Messages. Raw SSE and JSON are always one click away.</span><span data-zh>为 OpenAI 兼容的 Chat Completions、Responses 和 Claude Messages 提供专门视图，原始 SSE 和 JSON 随时一键切换。</span></p>
+        </div>
+
+        <article class="feature">
+          <div class="copy reveal">
+            <div class="kicker"><span data-en>Reading view</span><span data-zh>阅读视图</span></div>
+            <h2><span data-en>Streamed answers, rendered</span><span data-zh>流式回答，直接排好版</span></h2>
+            <p><span data-en>Read a streaming response as Markdown, with reasoning, tool arguments and reported token usage shown separately.</span><span data-zh>流式返回直接以 Markdown 排版显示，推理内容、工具调用参数和 Token 用量分别展示。</span></p>
+            <ul>
+              <li><span data-en>Reasoning duration updates live and stops when that phase ends</span><span data-zh>推理耗时实时更新，结束后停止</span></li>
+              <li><span data-en>Pause, jump to latest, search with case / whole-word / regex, or replay the typing</span><span data-zh>可暂停、回到最新，按大小写 / 整词 / 正则搜索，或回放打字动画</span></li>
+              <li><span data-en>Formatted locally — no other model is called to rewrite the answer</span><span data-zh>在本地整理，不会调用另一个模型改写回答</span></li>
+            </ul>
+          </div>
+          <img class="shot reveal" src="assets/en-reading-detail.png" data-src-en="assets/en-reading-detail.png" data-src-zh="assets/zh-reading-detail.png" width="1200" height="1139" loading="lazy" alt="">
+        </article>
+
+        <article class="feature">
+          <div class="copy reveal">
+            <div class="kicker"><span data-en>Context view</span><span data-zh>上下文视图</span></div>
+            <h2><span data-en>Every message, by role</span><span data-zh>按消息查看完整上下文</span></h2>
+            <p><span data-en>Instructions, user messages, previous answers and tool results are listed in order, so you can check exactly what a request sent.</span><span data-zh>系统指令、用户消息、历史回答和工具结果按顺序列出，一次请求究竟带了哪些内容，一目了然。</span></p>
+            <ul>
+              <li><span data-en>Expand the original JSON for any message</span><span data-zh>每条消息都能展开原始 JSON</span></li>
+              <li><span data-en>Model settings and tool definitions in their own sections</span><span data-zh>模型参数和工具定义单独展示</span></li>
+              <li><span data-en>Tool calls are paired with their results</span><span data-zh>工具调用与对应结果配对显示</span></li>
+            </ul>
+          </div>
+          <img class="shot reveal" src="assets/en-context.png" data-src-en="assets/en-context.png" data-src-zh="assets/zh-context.png" width="1200" height="1139" loading="lazy" alt="">
+        </article>
+
+        <article class="feature">
+          <div class="copy reveal">
+            <div class="kicker"><span data-en>Next turn</span><span data-zh>继续对话</span></div>
+            <h2><span data-en>Reply, fill tool results, send</span><span data-zh>回复、填工具结果、再发送</span></h2>
+            <p><span data-en>After a manual request completes, type a follow-up below the answer. If the model asked for tools, enter a result for each call — Reqorder never runs tools itself.</span><span data-zh>手动发送的请求完成后，直接在回答下方回复。模型要求调用工具时，为每个调用填入结果——工具不会被自动执行。</span></p>
+            <ul>
+              <li><span data-en><b>Preview request and send</b> opens the complete next request for review and editing</span><span data-zh>「预览请求并发送」先打开下一轮的完整参数，可检查、可修改</span></li>
+              <li><span data-en>Parallel calls are matched separately, even to the same tool</span><span data-zh>并行调用分别对应，同名工具也不会混淆</span></li>
+              <li><span data-en>Every turn is kept; branch from an older one to try a different reply</span><span data-zh>每一轮都会保留，可以从旧轮次尝试不同的回复</span></li>
+            </ul>
+          </div>
+          <img class="shot reveal" src="assets/en-tools.png" data-src-en="assets/en-tools.png" data-src-zh="assets/zh-tools.png" width="1200" height="1246" loading="lazy" alt="">
+        </article>
+
+        <article class="feature">
+          <div class="copy reveal">
+            <div class="kicker"><span data-en>New request</span><span data-zh>新建请求</span></div>
+            <h2><span data-en>Start from 18 templates</span><span data-zh>18 个模板，开箱即用</span></h2>
+            <p><span data-en>Basic chat, instructions, conversation history, tool definitions and results. Enter the endpoint and missing auth headers are added for you; existing settings stay.</span><span data-zh>覆盖基础对话、系统指令、多轮历史、工具定义和工具结果。填好地址后自动补齐缺少的认证项，已有配置保留。</span></p>
+            <ul>
+              <li><span data-en>Pick a model from the endpoint's list, or type one</span><span data-zh>从接口返回的模型列表里搜索选择，也可手动填写</span></li>
+              <li><span data-en>Separate first-response and idle timeouts for long reasoning</span><span data-zh>首次响应和空闲超时分开设置，适合长推理</span></li>
+              <li><span data-en>JSON, text, URL-encoded forms and multi-file uploads</span><span data-zh>支持 JSON、文本、URL 编码表单和多文件上传</span></li>
+            </ul>
+          </div>
+          <img class="shot reveal" src="assets/en-editor.png" data-src-en="assets/en-editor.png" data-src-zh="assets/zh-editor.png" width="1400" height="833" loading="lazy" alt="">
+        </article>
+
+        <div class="divider reveal"><span data-en>For any web API</span><span data-zh>任意网页接口</span></div>
+
+        <article class="feature">
+          <div class="copy reveal">
+            <div class="kicker"><span data-en>Record &amp; organise</span><span data-zh>录制与整理</span></div>
+            <h2><span data-en>Capture a tab, keep it tidy</span><span data-zh>录下一个标签页，分门别类</span></h2>
+            <p><span data-en>Turn on recording for a tab and its fetch/XHR calls appear as they start; streamed responses update as they arrive. WebSocket messages can be browsed and filtered too.</span><span data-zh>为标签页开启录制，fetch / XHR 请求发起时就出现在列表里，流式结果随接收过程更新。WebSocket 消息也能查看和过滤。</span></p>
+            <ul>
+              <li><span data-en>Sessions per task, browse by domain, flag and annotate requests</span><span data-zh>用会话区分任务，按域名浏览，给请求加标记和备注</span></li>
+              <li><span data-en>Search URLs, headers, bodies and notes; block noisy domains</span><span data-zh>搜索 URL、请求头、正文和备注，屏蔽无关域名</span></li>
+              <li><span data-en>Flag requests you reuse and load them into a new request later</span><span data-zh>常用请求加标记，随时载入修改后重新发送</span></li>
+            </ul>
+          </div>
+          <img class="shot reveal" src="assets/en-capture.png" data-src-en="assets/en-capture.png" data-src-zh="assets/zh-capture.png" width="1400" height="1050" loading="lazy" alt="">
+        </article>
+
+        <article class="feature wide">
+          <div class="copy reveal">
+            <div class="kicker"><span data-en>Compare &amp; share</span><span data-zh>对比与分享</span></div>
+            <h2><span data-en>Spot what changed</span><span data-zh>改了什么，一眼看出</span></h2>
+            <p><span data-en>After changing a prompt, model or parameter, put two requests side by side — even across environments — and see the differences in both request and response.</span><span data-zh>修改提示词、模型或参数后，把两次请求并排对比，不同环境的同类接口也可以，请求和返回的差异都会高亮。</span></p>
+            <ul>
+              <li><span data-en>Import and export ZIP and HAR</span><span data-zh>支持 ZIP / HAR 导入导出</span></li>
+              <li><span data-en>Copy as cURL, PowerShell or fetch</span><span data-zh>复制为 cURL、PowerShell 或 fetch 代码</span></li>
+              <li><span data-en>Sensitive headers are masked in exports by default</span><span data-zh>导出时默认遮罩敏感请求头</span></li>
+            </ul>
+          </div>
+          <img class="shot reveal" src="assets/en-compare.png" data-src-en="assets/en-compare.png" data-src-zh="assets/zh-compare.png" width="2000" height="1181" loading="lazy" alt="">
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="privacy">
+      <div class="wrap">
+        <div class="reveal">
+          <div class="kicker"><span data-en>Privacy</span><span data-zh>隐私</span></div>
+          <h2><span data-en>Your captures stay in your browser</span><span data-zh>录下的数据只在你的浏览器里</span></h2>
+          <p><span data-en>Requests and drafts are stored locally. There is no Reqorder cloud service, analytics or telemetry. Sending a request, continuing a conversation or loading a model list only contacts the endpoints you configure.</span><span data-zh>请求记录与草稿保存在浏览器本地，没有 Reqorder 云端上传、遥测或行为分析。发送请求、继续对话或查询模型列表时，只连接你配置的接口。</span></p>
+          <p><a href="privacy.html"><span data-en>Read the privacy policy →</span><span data-zh>阅读隐私政策 →</span></a></p>
+        </div>
+        <div class="facts reveal">
+          <div><b><span data-en>You choose the tabs</span><span data-zh>录哪个标签页由你决定</span></b><span data-en>Nothing is recorded until you turn it on for a tab.</span><span data-zh>只有你为某个标签页开启录制后才会记录。</span></div>
+          <div><b><span data-en>Masked by default</span><span data-zh>默认遮罩</span></b><span data-en>API keys are hidden in the UI, and exports mask sensitive headers unless you opt in.</span><span data-zh>界面里 API Key 默认遮罩，导出时敏感请求头也会遮罩，除非你主动选择包含。</span></div>
+          <div><b><span data-en>Cookies are opt-in</span><span data-zh>Cookie 需主动开启</span></b><span data-en>Extra header capture is off until you tick it in the popup.</span><span data-zh>额外信息捕获默认关闭，需要在弹窗里手动勾选。</span></div>
+          <div><b><span data-en>Never modifies traffic</span><span data-zh>不改动任何请求</span></b><span data-en>Reqorder does not block, modify or redirect requests.</span><span data-zh>Reqorder 不会拦截、修改或重定向网络请求。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap split">
+        <div class="reveal">
+          <div class="kicker"><span data-en>Keyboard</span><span data-zh>快捷键</span></div>
+          <h2><span data-en>Handy shortcuts</span><span data-zh>顺手的快捷键</span></h2>
+          <table class="keys">
+            <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td><span data-en>Preview the next LLM turn</span><span data-zh>预览下一轮对话请求</span></td></tr>
+            <tr><td><kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>F</kbd></td><td><span data-en>Search inside a body</span><span data-zh>在正文中搜索</span></td></tr>
+            <tr><td><kbd>Enter</kbd> / <kbd>Shift</kbd>+<kbd>Enter</kbd></td><td><span data-en>Next / previous match</span><span data-zh>下一个 / 上一个匹配</span></td></tr>
+            <tr><td><kbd>Esc</kbd></td><td><span data-en>Close search</span><span data-zh>关闭搜索</span></td></tr>
+            <tr><td><kbd>Shift</kbd>+<span data-en>click</span><span data-zh>点击</span></td><td><span data-en>Select a range of requests</span><span data-zh>批量选中一段请求</span></td></tr>
+            <tr><td><span data-en>Double-click</span><span data-zh>双击</span></td><td><span data-en>Rename a session</span><span data-zh>重命名会话</span></td></tr>
+          </table>
+        </div>
+        <div class="reveal" id="faq">
+          <div class="kicker">FAQ</div>
+          <h2><span data-en>Questions</span><span data-zh>常见问题</span></h2>
+          <details>
+            <summary><span data-en>Is it free?</span><span data-zh>收费吗？</span></summary>
+            <p><span data-en>Yes. Reqorder is free to use, with no sign-up.</span><span data-zh>不收费。Reqorder 可以免费使用，也不用注册。</span></p>
+          </details>
+          <details>
+            <summary><span data-en>Which LLM APIs are supported?</span><span data-zh>支持哪些大模型接口？</span></summary>
+            <p><span data-en>OpenAI-compatible Chat Completions and Responses, plus Claude Messages. Any provider that speaks one of these formats works, and other responses can still be read as raw SSE or JSON.</span><span data-zh>OpenAI 兼容的 Chat Completions、Responses，以及 Claude Messages。兼容这些格式的服务商都可以使用；其他格式的返回也能以原始 SSE 或 JSON 查看。</span></p>
+          </details>
+          <details>
+            <summary><span data-en>Does it record every site I visit?</span><span data-zh>会录下我访问的所有网站吗？</span></summary>
+            <p><span data-en>No. Recording only runs on tabs where you turn it on from the toolbar icon, and a REC badge shows while it's active.</span><span data-zh>不会。只有你在工具栏图标里为某个标签页开启录制时才会记录，录制中图标会显示 REC 标记。</span></p>
+          </details>
+          <details>
+            <summary><span data-en>Does Reqorder run my tools?</span><span data-zh>Reqorder 会执行工具调用吗？</span></summary>
+            <p><span data-en>No. When a model requests a tool, you type the result yourself and Reqorder includes it in the next request.</span><span data-zh>不会。模型请求调用工具时，由你填写结果，Reqorder 把它放进下一轮请求里。</span></p>
+          </details>
+          <details>
+            <summary><span data-en>Why does it need access to all sites?</span><span data-zh>为什么需要访问所有网站的权限？</span></summary>
+            <p><span data-en>So you can record whichever page you choose, and send requests to the endpoints you configure. Recording is only enabled when you turn it on.</span><span data-zh>这样你才能录制任意选择的页面，并向你配置的接口发送请求。只有你主动开启时才会录制。</span></p>
+          </details>
+          <details>
+            <summary><span data-en>Can I share a capture with a teammate?</span><span data-zh>能把记录分享给同事吗？</span></summary>
+            <p><span data-en>Export a session as ZIP or HAR, or copy a single request as cURL, PowerShell or fetch. A ZIP export can be imported back as a new session.</span><span data-zh>可以把会话导出为 ZIP 或 HAR，或把单个请求复制为 cURL、PowerShell、fetch 代码。ZIP 导出可以再导入为新会话。</span></p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final">
+      <div class="wrap reveal">
+        <img src="assets/icon.png" alt="">
+        <h2><span data-en>Debug the request you actually sent.</span><span data-zh>调试真正发出去的那个请求。</span></h2>
+        <p><span data-en>Free, local, and ready in a click.</span><span data-zh>免费、本地、一键安装。</span></p>
+        <a class="btn" href="https://chromewebstore.google.com/detail/hdhgblkdjimfhhjjjjifnnahaijlocak">
+          <span data-en>Add to Chrome — it's free</span><span data-zh>免费添加到 Chrome</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 Reqorder</span>
+      <nav>
+        <a href="privacy.html"><span data-en>Privacy policy</span><span data-zh>隐私政策</span></a>
+        <a href="https://github.com/coldstone/reqorder/issues"><span data-en>Support</span><span data-zh>反馈与支持</span></a>
+        <a href="mailto:ryan.tian.cn@gmail.com"><span data-en>Contact</span><span data-zh>联系</span></a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
